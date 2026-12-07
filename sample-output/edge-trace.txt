@@ -1,0 +1,11 @@
+DENY req=0 ip=1.1.1.1 method=GET path=/users/ status=403 reason=UNKNOWN_ROUTE
+DENY req=1 ip=1.1.1.1 method=GET path=/users//profile status=403 reason=UNKNOWN_ROUTE
+DENY req=2 ip=1.1.1.1 method=GET path=/users status=403 reason=UNKNOWN_ROUTE
+DENY req=3 ip=1.1.1.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=4 ip=1.1.1.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=5 ip=1.1.1.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=6 ip=1.1.1.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=7 ip=1.1.1.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=8 ip=1.1.1.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+ALLOW req=9 ip=1.1.1.1 user=alice method=POST path=/orders/alice status=200
+STATS total=10 allowed=1 denied=9 rate_limited=0 auth_denied=3 schema_denied=6

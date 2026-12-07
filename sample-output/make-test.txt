@@ -1,0 +1,41 @@
+javac -Xlint:all -Werror Main.java EdgePolicy.java
+java Main test_tr/clean.trace
+ALLOW req=0 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
+ALLOW req=1 ip=10.0.0.1 user=alice method=POST path=/orders/alice status=200
+ALLOW req=2 ip=10.0.0.2 user=bob method=GET path=/users/bob/profile status=200
+ALLOW req=3 ip=10.0.0.3 user=admin method=GET path=/users/bob/profile status=200
+ALLOW req=4 ip=10.0.0.1 user=alice method=POST path=/orders/alice status=200
+STATS total=5 allowed=5 denied=0 rate_limited=0 auth_denied=0 schema_denied=0
+java Main test_tr/ratelimit.trace
+ALLOW req=0 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
+ALLOW req=1 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
+ALLOW req=2 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
+DENY req=3 ip=10.0.0.1 method=GET path=/users/alice/profile status=429 reason=RATE_LIMIT
+DENY req=4 ip=10.0.0.1 method=GET path=/users/alice/profile status=429 reason=RATE_LIMIT
+ALLOW req=5 ip=10.0.0.2 user=bob method=GET path=/users/bob/profile status=200
+ALLOW req=6 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
+STATS total=7 allowed=5 denied=2 rate_limited=2 auth_denied=0 schema_denied=0
+java Main test_tr/bola.trace
+DENY req=0 ip=10.0.0.1 method=GET path=/users/alice/profile status=401 reason=UNAUTHENTICATED
+DENY req=1 ip=10.0.0.1 method=GET path=/users/alice/profile status=401 reason=UNAUTHENTICATED
+DENY req=2 ip=10.0.0.1 method=GET path=/users/bob/profile status=403 reason=BOLA_FORBIDDEN
+DENY req=3 ip=10.0.0.2 method=POST path=/orders/alice status=403 reason=BOLA_FORBIDDEN
+DENY req=4 ip=10.0.0.1 method=GET path=/internal/metrics status=403 reason=UNKNOWN_ROUTE
+ALLOW req=5 ip=10.0.0.3 user=admin method=GET path=/users/bob/profile status=200
+ALLOW req=6 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
+STATS total=7 allowed=2 denied=5 rate_limited=0 auth_denied=5 schema_denied=0
+java Main test_tr/schema.trace
+ALLOW req=0 ip=10.0.0.1 user=alice method=POST path=/orders/alice status=200
+DENY req=1 ip=10.0.0.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=2 ip=10.0.0.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=3 ip=10.0.0.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=4 ip=10.0.0.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=5 ip=10.0.0.1 method=DELETE path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=6 ip=10.0.0.1 method=GET path=/users/alice/profile status=400 reason=SCHEMA_INVALID
+STATS total=7 allowed=1 denied=6 rate_limited=0 auth_denied=0 schema_denied=6
+java Main test_tr/mixed.trace
+DENY req=0 ip=10.0.0.9 method=GET path=/users/bob/profile status=403 reason=BOLA_FORBIDDEN
+DENY req=1 ip=10.0.0.9 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
+DENY req=2 ip=10.0.0.9 method=GET path=/users/alice/profile status=429 reason=RATE_LIMIT
+ALLOW req=3 ip=10.0.0.2 user=bob method=POST path=/orders/bob status=200
+STATS total=4 allowed=1 denied=3 rate_limited=1 auth_denied=1 schema_denied=1
