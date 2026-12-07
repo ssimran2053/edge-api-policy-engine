@@ -1,0 +1,13 @@
+BUCKET 100 1.0
+TOKEN tok_alice alice user
+TOKEN tok_admin admin admin
+REQ 1000 1.1.1.1 tok_alice GET /users/
+REQ 1001 1.1.1.1 tok_alice GET /users//profile
+REQ 1002 1.1.1.1 tok_alice GET /users
+REQ 1003 1.1.1.1 tok_alice POST /orders/alice item=a;amount=1;
+REQ 1004 1.1.1.1 tok_alice POST /orders/alice item=a;item=b;amount=1
+REQ 1005 1.1.1.1 tok_alice POST /orders/alice item=a;amount=0
+REQ 1006 1.1.1.1 tok_alice POST /orders/alice item=a;amount=10001
+REQ 1007 1.1.1.1 tok_alice POST /orders/alice item=a;amount=99999999999
+REQ 1008 1.1.1.1 tok_alice POST /orders/alice item=;amount=1
+REQ 1009 1.1.1.1 tok_alice POST /orders/alice amount=5;item=x
